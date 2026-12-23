@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>華語歌手音樂庫</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        :root {
+            /* 1. 預設主題：日落暖陽 */
+            --bg-gradient: linear-gradient(-45deg, #fde2c6, #f9c6c9, #fbd1a2, #f5e6d3);
+            --accent-start: #e17055;
+            --accent-end: #fab1a0;
+            --accent-shadow: rgba(225, 112, 85, 0.35);
+            --text-main: #3d2c2e;
+            --text-sub: #6d595b;
+            --index-color: #d35400;
+        }
+        /* 2. 拿鐵可可 */
+        body[data-theme="latte"] {
+            --bg-gradient: linear-gradient(-45deg, #f3e9dc, #e6ccb2, #ede0d4, #ddb892);
+            --accent-start: #8d6e63;
+            --accent-end: #b08968;
+            --accent-shadow: rgba(141, 110, 99, 0.35);
+            --text-main: #3e2723;
+            --text-sub: #6d4c41;
+            --index-color: #8d6e63;
+        }
+        /* 3. 晨曦櫻語 */
+        body[data-theme="sakura"] {
+            --bg-gradient: linear-gradient(-45deg, #fde2e4, #e2ece9, #f0e6ef, #fad2e1);
+            --accent-start: #d67a94;
+            --accent-end: #e8a5b8;
+            --accent-shadow: rgba(214, 122, 148, 0.35);
+            --text-main: #4a353b;
+            --text-sub: #7a5f68;
+            --index-color: #c45c7a;
+        }
+        /* 4. 暮秋微風 */
+        body[data-theme="autumn"] {
+            --bg-gradient: linear-gradient(-45deg, #e8ede3, #f4ece1, #d8e2dc, #ebe3d5);
+            --accent-start: #6b8e78;
+            --accent-end: #95b2a0;
+            --accent-shadow: rgba(107, 142, 120, 0.35);
+            --text-main: #2f3e34;
+            --text-sub: #58695e;
+            --index-color: #52735e;
+        }
+        /* 5. 晚霞微光 */
+        body[data-theme="dusk"] {
+            --bg-gradient: linear-gradient(-45deg, #f6d5c9, #e5cfe5, #f9dcc4, #dcd6f7);
+            --accent-start: #9b6b9e;
+            --accent-end: #d48c9e;
+            --accent-shadow: rgba(155, 107, 158, 0.35);
+            --text-main: #3b2d3f;
+            --text-sub: #6b5a70;
+            --index-color: #84588a;
+        }
+        /* 6. 海風微醺 */
+        body[data-theme="sea"] {
+            --bg-gradient: linear-gradient(-45deg, #d8eaf2, #f5efe6, #cce3ea, #e9f1f4);
+            --accent-start: #4a89a8;
+            --accent-end: #7fb5cc;
+            --accent-shadow: rgba(74, 137, 168, 0.32);
+            --text-main: #253d49;
+            --text-sub: #526d7a;
+            --index-color: #3a7694;
+        }
+        /* 7. 薰衣草夢 */
+        body[data-theme="lavender"] {
+            --bg-gradient: linear-gradient(-45deg, #e8e0f5, #f7f0f5, #dfd3f2, #f3e5ec);
+            --accent-start: #836ba6;
+            --accent-end: #b29dd1;
+            --accent-shadow: rgba(131, 107, 166, 0.34);
+            --text-main: #362c47;
+            --text-sub: #645878;
+            --index-color: #705796;
+        }
+        /* 8. 蜂蜜柚茶 */
+        body[data-theme="honey"] {
+            --bg-gradient: linear-gradient(-45deg, #fdf0cf, #fbe0c3, #fff5dc, #f6d8ae);
+            --accent-start: #d48f2e;
+            --accent-end: #eab967;
+            --accent-shadow: rgba(212, 143, 46, 0.34);
+            --text-main: #4a371c;
+            --text-sub: #7a623f;
+            --index-color: #b8761d;
+        }
+        /* 9. 玫瑰奶霜 */
+        body[data-theme="rose"] {
+            --bg-gradient: linear-gradient(-45deg, #f2d7d9, #f9f2ed, #e7c6cb, #f5e6e8);
+            --accent-start: #b56576;
+            --accent-end: #d896a3;
+            --accent-shadow: rgba(181, 101, 118, 0.34);
+            --text-main: #472830;
+            --text-sub: #755059;
+            --index-color: #9e4f60;
+        }
+        /* 10. 林間晨霧 */
+        body[data-theme="forest"] {
+            --bg-gradient: linear-gradient(-45deg, #dceae3, #f3f0e8, #cfe0d8, #e6ebe4);
+            --accent-start: #537a6d;
+            --accent-end: #80a699;
+            --accent-shadow: rgba(83, 122, 109, 0.34);
+            --text-main: #243630;
+            --text-sub: #4d635c;
+            --index-color: #41665a;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+            background: var(--bg-gradient);
+            background-size: 400% 400%;
+            animation: gradientFlow 16s ease infinite;
+            color: var(--text-main);
+            margin: 0;
+            padding: 36px 20px 60px;
+            min-height: 100vh;
+            line-height: 1.6;
+            transition: background 0.8s ease, color 0.4s ease;
+        }
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 6px;
+            letter-spacing: 3px;
+            color: var(--text-main);
+            text-shadow: 0 2px 12px rgba(255, 255, 255, 0.8);
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--text-sub);
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        /* 背景主題切換列 */
+        .theme-switcher {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            max-width: 820px;
+            margin: 0 auto 28px;
+        }
+        .theme-btn {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            color: var(--text-main);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+        .theme-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-1px);
+        }
+        .theme-btn.active {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 12px var(--accent-shadow);
+        }
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+        }
+
+        /* 歌手列表區 */
+        .artist-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .artist-btn {
+            background: rgba(255, 255, 255, 0.52);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            border-radius: 16px;
+            padding: 16px 14px;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+            transition: all 0.25s ease;
+        }
+        .artist-btn:hover {
+            background: rgba(255, 255, 255, 0.82);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+        }
+        .artist-btn.active {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 6px 20px var(--accent-shadow);
+        }
+        .artist-btn.fav-tab.active {
+            background: linear-gradient(135deg, #e86f7c, #f2949c);
+            box-shadow: 0 6px 20px rgba(232, 111, 124, 0.35);
+        }
+        .artist-btn .name {
+            font-size: 1.05rem;
+            font-weight: bold;
+            display: block;
+        }
+        .artist-btn .count {
+            font-size: 0.82rem;
+            opacity: 0.85;
+            margin-top: 4px;
+            display: block;
+        }
+        /* 歌單面板（毛玻璃效果） */
+        .panel {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 22px;
+            padding: 28px;
+            box-shadow: 0 10px 35px rgba(60, 40, 30, 0.06);
+        }
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+        }
+        .panel-title {
+            margin: 0;
+            font-size: 1.4rem;
+            color: var(--text-main);
+        }
+        .search-input {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            color: var(--text-main);
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            width: 240px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .search-input::placeholder {
+            color: #9e8f90;
+        }
+        .search-input:focus {
+            border-color: var(--accent-start);
+            box-shadow: 0 0 0 3px rgba(225, 112, 85, 0.12);
+        }
+        /* 歌曲列表 */
+        .song-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .song-item {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            padding: 14px 18px;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            transition: all 0.2s ease;
+        }
+        .song-item:hover {
+            background: rgba(255, 255, 255, 0.94);
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+        .song-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .song-index {
+            color: var(--index-color);
+            font-weight: bold;
+            font-size: 0.9rem;
+            min-width: 24px;
+        }
+        .song-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .song-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .song-artist-tag {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn {
+            padding: 7px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .btn:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+        .btn-fav {
+            background: #ffffff;
+            color: #9e8f90;
+            border: 1px solid #dfd3d3;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+        .btn-fav:hover {
+            color: #e86f7c;
+            border-color: #f2949c;
+        }
+        .btn-fav.is-fav {
+            background: #fff0f2;
+            color: #e05665;
+            border-color: #f2949c;
+        }
+        .btn-youtube {
+            background: linear-gradient(135deg, #e05665, #f07b86);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(224, 86, 101, 0.22);
+        }
+        .btn-lyrics {
+            background: #ffffff;
+            color: var(--text-sub);
+            border: 1px solid #dfd3d3;
+        }
+        .btn-lyrics:hover {
+            color: var(--accent-start);
+            border-color: var(--accent-start);
+        }
+        .empty-state {
+            text-align: center;
+            color: var(--text-sub);
+            padding: 36px 0;
+        }
+    </style>
+</head>
+<body data-theme="sunset">
+    <div class="container">
+        <h1>華語歌手音樂庫</h1>
+        <p class="subtitle">挑一個喜歡的氛圍背景，點擊歌手瀏覽歌單，聽到心動的歌就點愛心收藏</p>
+
+        <!-- 10 款溫暖抒情背景主題切換列 -->
+        <div class="theme-switcher" id="themeSwitcher">
+            <button type="button" class="theme-btn active" data-theme="sunset">
+                <span class="color-dot" style="background: linear-gradient(135deg, #fde2c6, #f9c6c9);"></span>
+                日落暖陽
+            </button>
+            <button type="button" class="theme-btn" data-theme="latte">
+                <span class="color-dot" style="background: linear-gradient(135deg, #f3e9dc, #ddb892);"></span>
+                拿鐵可可
+            </button>
+            <button type="button" class="theme-btn" data-theme="sakura">
+                <span class="color-dot" style="background: linear-gradient(135deg, #fde2e4, #e2ece9);"></span>
+                晨曦櫻語
+            </button>
+            <button type="button" class="theme-btn" data-theme="autumn">
+                <span class="color-dot" style="background: linear-gradient(135deg, #d8e2dc, #ebe3d5);"></span>
+                暮秋微風
+            </button>
+            <button type="button" class="theme-btn" data-theme="dusk">
+                <span class="color-dot" style="background: linear-gradient(135deg, #f6d5c9, #dcd6f7);"></span>
+                晚霞微光
+            </button>
+            <button type="button" class="theme-btn" data-theme="sea">
+                <span class="color-dot" style="background: linear-gradient(135deg, #d8eaf2, #f5efe6);"></span>
+                海風微醺
+            </button>
+            <button type="button" class="theme-btn" data-theme="lavender">
+                <span class="color-dot" style="background: linear-gradient(135deg, #e8e0f5, #f7f0f5);"></span>
+                薰衣草夢
+            </button>
+            <button type="button" class="theme-btn" data-theme="honey">
+                <span class="color-dot" style="background: linear-gradient(135deg, #fdf0cf, #f6d8ae);"></span>
+                蜂蜜柚茶
+            </button>
+            <button type="button" class="theme-btn" data-theme="rose">
+                <span class="color-dot" style="background: linear-gradient(135deg, #f2d7d9, #f9f2ed);"></span>
+                玫瑰奶霜
+            </button>
+            <button type="button" class="theme-btn" data-theme="forest">
+                <span class="color-dot" style="background: linear-gradient(135deg, #dceae3, #f3f0e8);"></span>
+                林間晨霧
+            </button>
+        </div>
+
+        <!-- 歌手選擇列表 -->
+        <div class="artist-list" id="artistList"></div>
+
+        <!-- 歌曲展示面板 -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title" id="panelTitle">請選擇歌手</h2>
+                <input type="text" id="searchInput" class="search-input" placeholder="搜尋目前列表的歌曲...">
+            </div>
+            <div class="song-list" id="songList"></div>
+        </div>
+    </div>
+
+    <script>
+        // 歌手與歌曲資料（想新增歌曲只要在對應的 songs 陣列加上 "歌名" 即可）
+        const musicData = [
+            {
+                id: "mayday",
+                name: "五月天 Mayday",
+                queryName: "五月天",
+                songs: [
+                    "突然好想你", "倔強", "知足", "溫柔", "你不是真正的快樂",
+                    "乾杯", "我不願讓你一個人", "傷心的人別聽慢歌", "派對動物",
+                    "後來的我們", "頑固", "成名在望", "憨人", "志明與春嬌",
+                    "擁抱", "戀愛ing", "離開地球表面", "笑忘歌", "諾亞方舟",
+                    "星空", "步步", "任意門", "轉眼", "入陣曲", "天使",
+                    "私奔到月球", "最重要的小事", "我心中尚未崩壞的地方", "如煙", "倉頡"
+                ]
+            },
+            {
+                id: "captain",
+                name: "隊長 YoungCaptain",
+                queryName: "隊長",
+                songs: [
+                    "哪裡都是你", "11", "予你", "黃禮格", "NUNA",
+                    "行不行", "毛衣", "星光派對", "夜行", "安全著陸",
+                    "樓頂上的小斑鳩", "怎麼了", "世界不會輕易崩塌", "好似又過了幾個秋",
+                    "不予置評", "失去你", "Let Go", "I'm Sorry", "假裝"
+                ]
+            },
+            {
+                id: "en",
+                name: "en",
+                queryName: "en",
+                songs: [
+                    "囂張", "暗示分離", "雲水謠", "間距", "我想念",
+                    "你的答案", "還是會想你", "記憶停留", "把回憶拼好給你",
+                    "分你一半", "執迷不悟", "退燒", "錯位時空", "空白格",
+                    "失眠飛行", "偏愛", "永不失聯的愛", "特別的人"
+                ]
+            },
+            {
+                id: "chenghuan",
+                name: "承桓",
+                queryName: "承桓",
+                songs: [
+                    "我會等", "是你先說的喜歡", "請你原諒", "殺傷力",
+                    "總會有人", "我們的故事", "別等了", "風吹過",
+                    "愛過的人", "後來我們", "你走之後", "別再想她",
+                    "慢冷", "錯過", "時間的答案", "一個人挺好", "等不到的愛",
+                    "溫柔的風", "遠方", "微光"
+                ]
+            },
+            {
+                id: "h3r3",
+                name: "h3r3 劉清雲",
+                queryName: "h3r3",
+                songs: [
+                    "還是會想你", "忘不掉的你", "他只是經過", "再等冬天",
+                    "你", "先說愛的人為什麼先離開", "你走以後", "別想他了",
+                    "故事", "怎麼忘了", "等雨停", "愛過", "失眠", "晚安",
+                    "不再見", "回憶", "寂寞", "無關"
+                ]
+            },
+            {
+                id: "patrick",
+                name: "派偉俊 Patrick Brasca",
+                queryName: "派偉俊",
+                songs: [
+                    "保護你", "Don't Wanna Lie", "字裡行間", "冷血動物",
+                    "最後一次心碎", "3am", "蝴蝶", "I Hate Myself Sometimes",
+                    "奇市江湖", "Try", "我的時代", "偷渡", "敵人是誰",
+                    "超能力", "Six Degrees", "Wait For Me", "Back to You", "一輩子"
+                ]
+            },
+            {
+                id: "karry",
+                name: "王俊凱 Karry Wang",
+                queryName: "王俊凱",
+                songs: [
+                    "樹讀", "摩天輪的思念", "小棉襖", "樣 (YOUNG)", "煥藍·未來 (Karry On)",
+                    "冷暖", "醒著", "生長", "流星", "心引力",
+                    "美麗", "Beautiful", "Ain't Got No Love", "我在誅仙逍遙澗",
+                    "我在未來等你", "山海", "玫瑰少年", "我們在成長", "青春修煉手冊",
+                    "寵愛", "大夢想家", "我們的時光", "剩下的盛夏", "不完美小孩"
+                ]
+            },
+            {
+                id: "lbi",
+                name: "LBI利比",
+                queryName: "LBI利比",
+                songs: [
+                    "跳樓機", "小城夏天", "如願", "失眠信", "晴天",
+                    "如果可以", "霧裡", "忘川彼岸", "海底", "起風了",
+                    "孤勇者", "愛錯", "我記得", "晚風吹", "念"
+                ]
+            },
+            {
+                id: "alanwalker",
+                name: "Alan Walker",
+                queryName: "Alan Walker",
+                songs: [
+                    "Faded", "Alone", "Spectre", "The Spectre", "Darkside",
+                    "On My Way", "Diamond Heart", "Lily", "All Falls Down",
+                    "Ignite", "Sing Me to Sleep", "Alone, Pt. II", "Heading Home",
+                    "Not You", "Hero", "Who I Am", "End of Time", "Tired"
+                ]
+            },
+            {
+                id: "jaychou",
+                name: "周杰倫 Jay Chou",
+                queryName: "周杰倫",
+                songs: [
+                    "稻香", "晴天", "告白氣球", "青花瓷", "夜曲",
+                    "七里香", "擱淺", "安靜", "簡單愛", "雙截棍",
+                    "愛在西元前", "半島鐵盒", "龍捲風", "星晴", "軌跡",
+                    "花海", "說好的幸福呢", "彩虹", "一路向北", "退後",
+                    "楓", "黑色毛衣", "算什麼男人", "不該", "Mojito",
+                    "最偉大的作品", "等你下課", "聽媽媽的話", "珊瑚海"
+                ]
+            },
+            {
+                id: "yanrenzhong",
+                name: "顏人中",
+                queryName: "顏人中",
+                songs: [
+                    "晚安", "有可能的夜晚", "嗜好", "有些", "孤獨",
+                    "祝你愛我到天荒地老", "追風", "夏夜最後的煙火", "感情",
+                    "你想要的", "處境", "去見你一面", "失眠症候群", "好不容易"
+                ]
+            },
+            {
+                id: "chenxinyue",
+                name: "陳忻玥 Vicky Chen",
+                queryName: "陳忻玥",
+                songs: [
+                    "煙幕", "炙愛", "跟你借的幸福", "Am I Who I Am",
+                    "Treasure", "Without You", "Lonely", "愛琴海",
+                    "派對", "每一天", "習慣", "孤單", "Tell Me", "如果能重來"
+                ]
+            }
+        ];
+
+        const STORAGE_KEY = "my_music_favorites_v1";
+        const THEME_KEY = "my_music_theme_v1";
+        let favorites = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+        const artistListEl = document.getElementById("artistList");
+        const panelTitleEl = document.getElementById("panelTitle");
+        const songListEl = document.getElementById("songList");
+        const searchInputEl = document.getElementById("searchInput");
+        const themeButtons = document.querySelectorAll(".theme-btn");
+
+        let currentTabId = musicData[0].id;
+
+        // 套用並記住背景主題
+        function applyTheme(themeName) {
+            document.body.setAttribute("data-theme", themeName);
+            localStorage.setItem(THEME_KEY, themeName);
+            themeButtons.forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.theme === themeName);
+            });
+        }
+
+        themeButtons.forEach(btn => {
+            btn.addEventListener("click", () => applyTheme(btn.dataset.theme));
+        });
+
+        const savedTheme = localStorage.getItem(THEME_KEY) || "sunset";
+        applyTheme(savedTheme);
+
+        // 儲存收藏到瀏覽器
+        function saveFavorites() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+        }
+
+        // 判斷某首歌是否已收藏
+        function isFavorited(artistId, songTitle) {
+            return favorites.some(item => item.artistId === artistId && item.title === songTitle);
+        }
+
+        // 切換收藏狀態
+        function toggleFavorite(artistId, artistName, queryName, songTitle) {
+            const index = favorites.findIndex(
+                item => item.artistId === artistId && item.title === songTitle
+            );
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push({ artistId, artistName, queryName, title: songTitle });
+            }
+            saveFavorites();
+            renderArtists();
+            renderSongs();
+        }
+
+        // 渲染歌手列表 + 我的收藏分頁
+        function renderArtists() {
+            artistListEl.innerHTML = "";
+
+            musicData.forEach(artist => {
+                const btn = document.createElement("button");
+                btn.className = "artist-btn" + (artist.id === currentTabId ? " active" : "");
+                btn.innerHTML = `
+                    <span class="name">${artist.name}</span>
+                    <span class="count">已收錄 ${artist.songs.length} 首歌曲</span>
+                `;
+                btn.addEventListener("click", () => {
+                    currentTabId = artist.id;
+                    searchInputEl.value = "";
+                    renderArtists();
+                    renderSongs();
+                });
+                artistListEl.appendChild(btn);
+            });
+
+            const favBtn = document.createElement("button");
+            favBtn.className = "artist-btn fav-tab" + (currentTabId === "favorites" ? " active" : "");
+            favBtn.innerHTML = `
+                <span class="name">❤️ 我的收藏</span>
+                <span class="count">已收藏 ${favorites.length} 首歌曲</span>
+            `;
+            favBtn.addEventListener("click", () => {
+                currentTabId = "favorites";
+                searchInputEl.value = "";
+                renderArtists();
+                renderSongs();
+            });
+            artistListEl.appendChild(favBtn);
+        }
+
+        // 渲染歌曲列表
+        function renderSongs() {
+            const keyword = searchInputEl.value.trim().toLowerCase();
+            songListEl.innerHTML = "";
+
+            let listToRender = [];
+
+            if (currentTabId === "favorites") {
+                panelTitleEl.textContent = "❤️ 我的收藏 — 精選歌單";
+                listToRender = favorites.filter(item =>
+                    item.title.toLowerCase().includes(keyword) ||
+                    item.artistName.toLowerCase().includes(keyword)
+                );
+
+                if (favorites.length === 0) {
+                    songListEl.innerHTML = `<div class="empty-state">目前還沒有收藏任何歌曲喔，快去歌手歌單點愛心吧！</div>`;
+                    return;
+                }
+            } else {
+                const currentArtist = musicData.find(a => a.id === currentTabId);
+                panelTitleEl.textContent = `${currentArtist.name} — 歌單`;
+                listToRender = currentArtist.songs
+                    .filter(song => song.toLowerCase().includes(keyword))
+                    .map(song => ({
+                        artistId: currentArtist.id,
+                        artistName: currentArtist.name,
+                        queryName: currentArtist.queryName,
+                        title: song
+                    }));
+            }
+
+            if (listToRender.length === 0) {
+                songListEl.innerHTML = `<div class="empty-state">找不到符合「${keyword}」的歌曲</div>`;
+                return;
+            }
+
+            listToRender.forEach((songObj, index) => {
+                const query = encodeURIComponent(`${songObj.queryName} ${songObj.title}`);
+                const lyricsQuery = encodeURIComponent(`${songObj.queryName} ${songObj.title} 歌詞`);
+                const favStatus = isFavorited(songObj.artistId, songObj.title);
+
+                const item = document.createElement("div");
+                item.className = "song-item";
+                item.innerHTML = `
+                    <div class="song-info">
+                        <span class="song-index">${index + 1}</span>
+                        <div class="song-text">
+                            <span class="song-title">${songObj.title}</span>
+                            ${currentTabId === "favorites" ? `<span class="song-artist-tag">${songObj.artistName}</span>` : ""}
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-fav ${favStatus ? "is-fav" : ""}">
+                            ${favStatus ? "❤️ 已收藏" : "🤍 收藏"}
+                        </button>
+                        <a href="https://www.youtube.com/results?search_query=${query}" target="_blank" class="btn btn-youtube">YouTube 聆聽</a>
+                        <a href="https://www.google.com/search?q=${lyricsQuery}" target="_blank" class="btn btn-lyrics">搜尋歌詞</a>
+                    </div>
+                `;
+
+                const favActionBtn = item.querySelector(".btn-fav");
+                favActionBtn.addEventListener("click", () => {
+                    toggleFavorite(songObj.artistId, songObj.artistName, songObj.queryName, songObj.title);
+                });
+
+                songListEl.appendChild(item);
+            });
+        }
+
+        searchInputEl.addEventListener("input", renderSongs);
+
+        // 初始化
+        renderArtists();
+        renderSongs();
+    </script>
+</body>
+</html>
